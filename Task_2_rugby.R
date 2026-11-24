@@ -45,4 +45,5 @@ p
 
 ## This is a two-sided test.
 
-#We can compare p values for different NoT values. 
+#We can compare p values for different NoT values - p value converges to a 
+#constant as NoT increases/variation greatly decreases.
