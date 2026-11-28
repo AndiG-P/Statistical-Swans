@@ -36,7 +36,65 @@ for (i in 1:NoT)  {
   Ss[i] <- mean(Ys)
 }
 
-#Histogram in here?
+#To visualise the simulation of the Normal distribution, we can see how the
+#accuracy of the approximation increases with a higher number of MC trials.
+
+N1 <- 100 #number of MC trials
+Ss1 <- rep(NA,N1)
+for (i in 1:N1)  {
+  Ys <- rnorm(n, mu, sqrt(sigma2))
+  Ss1[i] <- mean(Ys)
+}
+
+N2 <- 1000 #number of MC trials
+Ss2 <- rep(NA,N2)
+for (i in 1:N2)  {
+  Ys <- rnorm(n, mu, sqrt(sigma2))
+  Ss2[i] <- mean(Ys)
+}
+
+N3 <- 10000 #number of MC trials
+Ss3 <- rep(NA,N3)
+for (i in 1:N3)  {
+  Ys <- rnorm(n, mu, sqrt(sigma2))
+  Ss3[i] <- mean(Ys)
+}
+
+#Histogram of test stats (means) from simulated samples
+br <- seq(min(Ss1, Ss2, Ss3),max(Ss1, Ss2, Ss3),length=30)
+
+xlimits <- range(c(Ss1, Ss2, Ss3))
+
+par(mfrow = c(1, 3))
+
+hist(Ss1, 
+     breaks = br,
+     main = '100 Monte Carlo Trials',
+     xlab = 'Simulated Sample Mean',
+     xlim = xlimits,
+     ylim = c(0,0.14),
+     freq = FALSE, 
+     col = 'lightblue')
+
+hist(Ss2, 
+     breaks = br,
+     main = '1000 Monte Carlo Trials',
+     xlab = 'Simulated Sample Mean',
+     xlim = xlimits,  
+     ylim = c(0,0.14),
+     freq = FALSE, 
+     col = 'lightblue')
+
+hist(Ss3, 
+     breaks = br,
+     main = '10000 Monte Carlo Trials',
+     xlab = 'Simulated Sample Mean',
+     xlim = xlimits, 
+     ylim = c(0,0.14),
+     freq = FALSE, 
+     col = 'lightblue')
+
+par(mfrow = c(1,1))
 
 p <- mean(Ss < 2*mu - s) + mean(Ss > s)
 p
