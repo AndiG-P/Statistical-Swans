@@ -26,15 +26,9 @@ abline(v=mu + c(-2, 2)*sqrt(sigma2), col=2, lty=2, lwd=2)
 legend("topright", "observed", pch=21)
 legend("topleft", "95%", col=2, lty=2, lwd=2)
 
-#Here we simulate 10000 samples from an assumed distribution (the 
+#Here we simulate samples from an assumed distribution (the 
 #distribution of the general population) and calculate a test stat for 
 #each sample. 
-NoT <- 10000 #number of MC trials
-Ss <- rep(NA,NoT)
-for (i in 1:NoT)  {
-  Ys <- rnorm(n, mu, sqrt(sigma2))
-  Ss[i] <- mean(Ys)
-}
 
 #To visualise the simulation of the Normal distribution, we can see how the
 #accuracy of the approximation increases with a higher number of MC trials.
@@ -96,12 +90,13 @@ hist(Ss3,
 
 par(mfrow = c(1,1))
 
-p <- mean(Ss < 2*mu - s) + mean(Ss > s)
+p <- mean(Ss3 < 2*mu - s) + mean(Ss3 > s)
 p
+
 
 # 2.2 and 2.3 of book - might need to reference code
 
 ## This is a two-sided test.
 
-#We can compare p values for different NoT values - p value converges to a 
-#constant as NoT increases/variation greatly decreases.
+#We can compare p values for different N values - p value converges to a 
+#constant as N increases.
