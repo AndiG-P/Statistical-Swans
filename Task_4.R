@@ -15,12 +15,12 @@ bbar <- mean(b)
 s2b <- var(b)
 
 
-# ## Plotting Forwards vs Backs
-# plot(b, abs(rnorm(nb, 0, 0.1)), ylim=c(-0.5, 2.25),
-#      xlim=c(range(b, f)), xlab="weights", ylab="", yaxt="n", bty="n")
-# points(f, abs(rnorm(nf, 0.75, 0.1)), col=2, pch=19)
-# legend("top", c("Backs", "Forwards"), col=1:2, pch=c(21, 19),
-#        bty="n", horiz=TRUE)
+## Plotting Forwards vs Backs
+plot(b, abs(rnorm(nb, 0, 0.1)), ylim=c(-0.5, 2.25),
+     xlim=c(50, 110), xlab="weights (kg)", ylab="", yaxt="n", bty="n")
+points(f, abs(rnorm(nf, 0.75, 0.1)), col=2, pch=19)
+legend("top", c("Backs", "Forwards"), col=1:2, pch=c(21, 19),
+       bty="n", horiz=TRUE)
 
 
 muhat.d <- fbar - bbar
@@ -46,6 +46,3 @@ legend("topright", c("muhat.d", "reflect"), col=2, lty=1:2, lwd=2, bty="n")
 ## Now the actual p value
 pval.mc <- 2*mean(Muhat.ds > muhat.d)
 pval.mc
-
-
-
