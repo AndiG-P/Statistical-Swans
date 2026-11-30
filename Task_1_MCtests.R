@@ -1,5 +1,7 @@
 #Collaborative R project
 
+set.seed(99)
+
 #Simulating the expected number of statisticians who own cats, using Monte Carlo
 
 n = 22 #Number of statisticians
