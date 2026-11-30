@@ -32,7 +32,7 @@ for(i in 1:N) {
     Ss[i] <- sum(Xs)
 }
 
-hist(Ss, main="Histogram of Simulated Statistics", xlab="Number of Statisticians with Cats") 
+hist(Ss, main="Histogram of Simulated Statistics", xlab="Number of Statisticians with Cats", col="lightblue") 
 abline(v = 10, col = 2, lty = 2, lwd = 2)
 legend("topright", "Observed Statistic", col=2, cex=0.8, lty = 2, lwd=2, bty="n")
 
