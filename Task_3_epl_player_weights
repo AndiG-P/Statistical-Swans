@@ -1,0 +1,65 @@
+library(tidyverse)
+
+epl <- read_csv("epl_player_scraper.csv", show_col_types = FALSE)
+
+head(epl$Weight)
+
+epl_weights <- epl |>
+  transmute(weight_kg = parse_number(as.character(Weight))) |>
+  mutate(weight_kg = na_if(weight_kg, 0)) |>
+  filter(!is.na(weight_kg))
+
+ggplot(epl_weights, aes(x = weight_kg)) +
+  geom_density(kernel = "gaussian") +
+  theme_light() + 
+  labs(
+    x = "Player Weight", 
+    y = "Player Weight Frequency", 
+    title = "Player' Weight Distribution"
+  )
+
+ggplot(epl_weights, aes(x = weight_kg)) +
+  stat_qq() +
+  stat_qq_line() +
+  theme_light() + 
+  labs(
+    x = "Player Weight", 
+    y = "Player Weight Frequency", 
+    title = "Player' Weight Distribution"
+  )
+
+x <- epl_weights$weight_kg
+n = length(x)
+Tx = sum(x)
+xbar = mean(x)
+s2 = var(x)
+
+# As the data is continuous, it is necessary to split it up into select "bins".
+# This way, we can calculate expected frequencies from specified distributions before applying the chi-squared test.
+
+k = 8
+
+edges <- seq(min(x), max(x), length = k+1)
+edges[1] <- -Inf
+edges[k+1] <- Inf
+observations <- as.vector(table(cut(x, edges)))
+
+# here, edges divides the data into k equal intervals
+# cut does most of the work, summing the number of elements in x based on intervals produced from "edges".
+
+observations # shows the frequency of player weights that fall in each equal interval.
+
+o <- p <- rep(NA, k)
+
+for (i in 1:k) {     # finding the set probabilities for each bin in a Gaussian distribution
+  p[i] <- pnorm(edges[i + 1], xbar, sqrt(s2)) - pnorm(edges[i], xbar, sqrt(s2))
+  o[i] <- sum(x < edges[i+1] & x>= edges[i])
+}
+
+# May generalise later, with probability in set bin = cdf_of_distribution(edge[i+1]) - cdf_of_distribution(edge[i])
+# Mostly just testing if the code/simulation works as intended at the moment.
+
+# Convert into expected counts: 
+
+e <- p*n
+x2 <- sum((o - e)^2 / e) # Calculates our chi-squared statistic
