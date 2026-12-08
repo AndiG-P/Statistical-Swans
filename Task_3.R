@@ -1,5 +1,7 @@
 library(tidyverse)
 
+set.seed(1)
+
 epl <- read_csv("epl_player_scraper.csv", show_col_types = FALSE)
 
 head(epl$Weight)
@@ -13,9 +15,11 @@ epl_weights <- epl |>
 
 ggplot(epl_weights, aes(x = weight_kg)) +
   geom_density(kernel = "gaussian") +
+  theme_light() +
+  theme(panel.grid = element_blank()) +
   labs(
     x = "Player Weight", 
-    y = "Player Weight Frequency", 
+    y = "Density", 
     title = "Player' Weight Distribution"
   )
 
@@ -69,10 +73,18 @@ gaussian_k_bins_test <- function(k, x, xbar, s2, n) {
   
   # Convert into expected counts: 
   
+  N <- 10000
+  n <- sum(o)
   e <- p*n
-  x2 <- sum((o - e)^2 / e) # Calculates our chi-squared statistic
+  x2 <- sum((o - e)^2 / e) # Calculates our chi-squared statistic for the whole dataset
   
-  return(x2)
+  Osim <- rmultinom(N, size = n, prob = p)
+  X2sim <- colSums((Osim - e)^2 / e)
+  
+  pval <- (sum(X2sim >= x2)+1) / (N+1)
+  cval <- quantile(X2sim, 0.95)
+  
+  return(list(x2 = x2, pval = pval, cval = cval, X2sim = X2sim))
 }
 
 
@@ -100,12 +112,19 @@ gamma_k_bins_test <- function(k, x, xbar, s2, n) {
 
   # Convert into expected counts: 
   
+  N <- 10000
+  n <- sum(o)
   e <- p*n
-  x2 <- sum((o - e)^2 / e) # Calculates our chi-squared statistic
+  x2 <- sum((o - e)^2 / e) # Calculates our chi-squared statistic for the whole dataset
   
-  return(x2)
+  Osim <- rmultinom(N, size = n, prob = p)
+  X2sim <- colSums((Osim - e)^2 / e)
+  
+  pval <- (sum(X2sim >= x2)+1) / (N+1)
+  cval <- quantile(X2sim, 0.95)
+  
+  return(list(x2 = x2, pval = pval, cval = cval, X2sim = X2sim))
 }
-
 
 beta_k_bins_test <- function(k, x, n) {
   L <- min(x) - 1
@@ -137,63 +156,48 @@ beta_k_bins_test <- function(k, x, n) {
   
   # Convert into expected counts: 
   
+  N <- 10000
+  n <- sum(o)
   e <- p*n
-  x2 <- sum((o - e)^2 / e) # Calculates our chi-squared statistic
+  x2 <- sum((o - e)^2 / e) # Calculates our chi-squared statistic for the whole dataset
   
-  return(x2)
+  Osim <- rmultinom(N, size = n, prob = p)
+  X2sim <- colSums((Osim - e)^2 / e)
+  
+  pval <- (sum(X2sim >= x2)+1) / (N+1)
+  cval <- quantile(X2sim, 0.95)
+  
+  return(list(x2 = x2, pval = pval, cval = cval, X2sim = X2sim))
 }
 
-
+k <- 10
 
 results_gaus <- sapply(k, gaussian_k_bins_test, x = x, xbar = xbar, s2 = s2, n = n)
 results_gamma <- sapply(k, gamma_k_bins_test, x = x, xbar = xbar, s2 = s2, n = n)
 results_beta <- sapply(k, beta_k_bins_test, x = x, n = n)
 
+gaussiansingle <- gaussian_k_bins_test(k, x = x, xbar = xbar, s2 = s2, n = n)
+gammasingle <- gamma_k_bins_test(k, x = x, xbar = xbar, s2 = s2, n = n)
+betasingle <- beta_k_bins_test(k, x = x, n = n)
 
+hist(gaussiansingle$X2sim, freq = FALSE, breaks = 50, xlab = 'Simulated X-Squared', main = 'Gaussian-fitted model')
+abline(v = qchisq(0.95, k-3), col = 'red', lwd = 2, lty = 3)
+legend(
+  'topright', legend = 'Chi-Squared 95% critical value', col = 'red', lwd = 2, cex = 0.8
+)
 
-# degrees of freedom for all three tests = k - 1 - m, where m is the number of parameters required. 
-# In all cases this is 2, so d.f. = k - 3.
+hist(gammasingle$X2sim, freq = FALSE, breaks = 50, xlab = 'Simulated X-Squared', main = 'Gamma-fitted model')
+abline(v = qchisq(0.95, k-3), col = 'red', lwd = 2, lty = 3,)
+legend(
+  'topright', legend = 'Chi-Squared 95% critical value', col = 'red', lwd = 2, cex = 0.8
+)
 
-plot(k, results_gaus,
-     xlab = "Number of bins (k)",
-     ylab = "Chi-squared statistic",
-     ylim = range(results_gaus, qchisq(0.95, k - 3)),
-     pch = 19)
+hist(betasingle$X2sim, freq = FALSE, breaks = 50, xlab = 'Simulated X-Squared', main = 'Beta-fitted model')
+abline(v = qchisq(0.95, k-3), col = 'red', lwd = 2, lty = 3)
+legend(
+  'topright', legend = 'Chi-Squared 95% critical value', col = 'red', lwd = 2, cex = 0.8
+)
 
-lines(k, qchisq(0.95, k - 3), col = "red", lwd = 2)
-
-legend("topleft",
-       legend = c("Gaussian X^2", "95% critical value"),
-       col = c("black", "red"), pch = c(19, NA), lty = c(NA, 1), lwd = c(NA, 2))
-
-plot(k, results_gamma,
-     xlab = "Number of bins (k)",
-     ylab = "Chi-squared statistic",
-     ylim = range(results_gaus, qchisq(0.95, k - 3)),
-     pch = 19)
-
-lines(k, qchisq(0.95, k - 3), col = "red", lwd = 2)
-
-legend("topleft",
-       legend = c("Gamma X^2", "95% critical value"),
-       col = c("black", "red"), pch = c(19, NA), lty = c(NA, 1), lwd = c(NA, 2))
-
-plot(k, results_beta,
-     xlab = "Number of bins (k)",
-     ylab = "Chi-squared statistic",
-     ylim = range(results_gaus, qchisq(0.95, k - 3)),
-     pch = 19)
-
-lines(k, qchisq(0.95, k - 3), col = "red", lwd = 2)
-
-legend("topleft",
-       legend = c("Beta X^2", "95% critical value"),
-       col = c("black", "red"), pch = c(19, NA), lty = c(NA, 1), lwd = c(NA, 2))
-
-# Conclusions:
-# Based on graphs, data far closest to a gamma distribution, actually satisfying a gamma distribution for select values of k-bins.
-
-valid <- results_gamma < qchisq(0.95, k - 3)
-valid      # Gives True for 4th test: k = 9, T.S. = 6.46, chi-squared value = 12.59159 (I think)
-
-# Running this test on the other distribution tests does not give any valid bin sizes.
+gaussiansingle$pval
+gammasingle$pval
+betasingle$pval
