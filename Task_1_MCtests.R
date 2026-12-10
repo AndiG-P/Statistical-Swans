@@ -32,9 +32,23 @@ for(i in 1:N) {
     Ss[i] <- sum(Xs)
 }
 
-hist(Ss, main="Histogram of Simulated Statistics", xlab="Number of Statisticians with Cats", col="lightblue") 
+hist(Ss,
+     main = "Histogram of Simulated Statistics",
+     xlab = "Number of Statisticians with Cats",
+     ylab = "",
+     col = "lightblue",
+     cex.main = 2,
+     cex.lab = 2,
+     cex.axis = 2)
+
+# Manually add Y-axis label
+mtext("Frequency", side = 2, line = 3.0, cex = 2)
+
 abline(v = 10, col = 2, lty = 2, lwd = 2)
-legend("topright", "Observed Statistic", col=2, cex=0.8, lty = 2, lwd=2, bty="n")
+
+legend("topright", "Observed Statistic",
+       col = 2, cex = 1.4, lty = 2,
+       lwd = 2, bty = "n")
 
 # Use Ss to work out what proportion of our simulation is > s
 
