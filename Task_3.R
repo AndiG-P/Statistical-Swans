@@ -4,6 +4,8 @@ set.seed(1)
 
 epl <- read_csv("epl_player_scraper.csv", show_col_types = FALSE)
 
+#eplsmallsample <- epl_weights |> slice_sample(n = 100)
+
 head(epl$Weight)
 
 epl_weights <- epl |>
@@ -36,6 +38,7 @@ ggplot(epl_weights, aes(sample = weight_kg)) +
 
 # Actual test starts.
 
+#x <- eplsmallsample$weight_kg
 
 x <- epl_weights$weight_kg
 n = length(x)
@@ -170,7 +173,7 @@ beta_k_bins_test <- function(k, x, n) {
   return(list(x2 = x2, pval = pval, cval = cval, X2sim = X2sim))
 }
 
-k <- 10
+k <- 5
 
 results_gaus <- sapply(k, gaussian_k_bins_test, x = x, xbar = xbar, s2 = s2, n = n)
 results_gamma <- sapply(k, gamma_k_bins_test, x = x, xbar = xbar, s2 = s2, n = n)
@@ -180,24 +183,51 @@ gaussiansingle <- gaussian_k_bins_test(k, x = x, xbar = xbar, s2 = s2, n = n)
 gammasingle <- gamma_k_bins_test(k, x = x, xbar = xbar, s2 = s2, n = n)
 betasingle <- beta_k_bins_test(k, x = x, n = n)
 
-hist(gaussiansingle$X2sim, freq = FALSE, breaks = 50, xlab = 'Simulated X-Squared', main = 'Gaussian-fitted model')
+hist(gaussiansingle$X2sim, freq = FALSE, breaks = 50, 
+     xlab = 'Simulated X-Squared', main = 'Gaussian-fitted model',
+     cex.lab  = 1.4,
+     cex.axis = 1.2,
+     cex.main = 1.6)
 abline(v = qchisq(0.95, k-3), col = 'red', lwd = 2, lty = 3)
-legend(
-  'topright', legend = 'Chi-Squared 95% critical value', col = 'red', lwd = 2, cex = 0.8
+legend("topright",
+       legend = c("Chi-Squared 95% critical value",
+                  paste0("Simulated p = ", signif(gaussiansingle$pval, 3))),
+       col = c("red", NA),
+       lty = c(3, NA),
+       lwd = c(2, NA),
 )
 
-hist(gammasingle$X2sim, freq = FALSE, breaks = 50, xlab = 'Simulated X-Squared', main = 'Gamma-fitted model')
-abline(v = qchisq(0.95, k-3), col = 'red', lwd = 2, lty = 3,)
-legend(
-  'topright', legend = 'Chi-Squared 95% critical value', col = 'red', lwd = 2, cex = 0.8
-)
-
-hist(betasingle$X2sim, freq = FALSE, breaks = 50, xlab = 'Simulated X-Squared', main = 'Beta-fitted model')
+hist(gammasingle$X2sim, freq = FALSE, breaks = 50, 
+     xlab = 'Simulated X-Squared', main = 'Gamma-fitted model',
+     cex.lab  = 1.4,
+     cex.axis = 1.2,
+     cex.main = 1.6)
 abline(v = qchisq(0.95, k-3), col = 'red', lwd = 2, lty = 3)
-legend(
-  'topright', legend = 'Chi-Squared 95% critical value', col = 'red', lwd = 2, cex = 0.8
+legend("topright",
+       legend = c("Chi-Squared 95% critical value",
+                  paste0("Simulated p = ", signif(gammasingle$pval, 3))),
+       col = c("red", NA),
+       lty = c(3, NA),
+       lwd = c(2, NA),
+       )
+
+hist(betasingle$X2sim, freq = FALSE, breaks = 50, 
+     xlab = 'Simulated X-Squared', main = 'Beta-fitted model',
+     cex.lab  = 1.4,
+     cex.axis = 1.2,
+     cex.main = 1.6)
+abline(v = qchisq(0.95, k-3), col = 'red', lwd = 2, lty = 3)
+legend("topright",
+       legend = c("Chi-Squared 95% critical value",
+                  paste0("Simulated p = ", signif(betasingle$pval, 3))),
+       col = c("red", NA),
+       lty = c(3, NA),
+       lwd = c(2, NA),
 )
 
 gaussiansingle$pval
 gammasingle$pval
 betasingle$pval
+
+# degrees of freedom for all three tests = k - 1 - m, where m is the number of parameters required. 
+# In all cases this is 2, so d.f. = k - 3.
