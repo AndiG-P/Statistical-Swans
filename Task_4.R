@@ -39,9 +39,9 @@ for(i in 1:N) {
 }
 
 ## Comparing data set to  MC using a histogram
-hist(Muhat.ds, main="", xlim = c(-20,20))
+hist(Muhat.ds, main="", xlim = c(-20,20), cex.lab=2, cex.axis=2)
 abline(v=c(muhat.d, -muhat.d), lty=1:2, col=2, lwd=2)
-legend("topright", c("muhat.d", "reflect"), col=2, lty=1:2, lwd=2, bty="n")
+legend("topright", c("muhat.d", "reflect"), col=2, lty=1:2, lwd=2, bty="n", cex = 1.8, inset=c(0.06, 0))
 
 ## Now the actual p value
 pval.mc <- 2*mean(Muhat.ds > muhat.d)
