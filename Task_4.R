@@ -17,7 +17,7 @@ s2b <- var(b)
 
 ## Plotting Forwards vs Backs
 plot(b, abs(rnorm(nb, 0, 0.1)), ylim=c(-0.5, 2.25),
-     xlim=c(50, 110), xlab="weights (kg)", ylab="", yaxt="n", bty="n")
+     xlim=c(50, 110), xlab="weights (kg)", ylab="", yaxt="n", bty="n", cex.lab=2)
 points(f, abs(rnorm(nf, 0.75, 0.1)), col=2, pch=19)
 legend("top", c("Backs", "Forwards"), col=1:2, pch=c(21, 19),
        bty="n", horiz=TRUE)
